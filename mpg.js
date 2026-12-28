@@ -39,8 +39,8 @@ var createMpgNodes = function (mpg) {
 var displayResult = function () {
     var isValid = validateData();
     if (isValid) {
-        var userMiles = parseFloat($("miles").value);
-        var userGallons = parseFloat($("gallons").value);
+        var userMiles = Number($("miles").value);
+        var userGallons = Number($("gallons").value);
         var resultElement = $("mpg_result");
         var newValue = calculateMpg(userMiles, userGallons);
 
@@ -52,6 +52,8 @@ var displayResult = function () {
         } else {
             createMpgNodes(newValue);
         }
+    } else {
+        clearResult();
     }
 };
 
@@ -69,7 +71,7 @@ var validateElement = function (inputElement) {
     var firstChar = inputElement.id.charAt(0).toUpperCase();
     var errorTextName = firstChar + inputElement.id.slice(1);
     //reject NaN and text-based entries.
-    if (isNaN(inputElement.value) || inputElement.value.trim() == "") {
+    if (!Number.isFinite(Number(inputElement.value)) || inputElement.value.trim() == "") {
         $(errorElementName).firstChild.nodeValue = errorTextName + " must be numeric.";
         return false;
     //reject negative values.
@@ -82,12 +84,17 @@ var validateElement = function (inputElement) {
     }
 };
 
+var clearResult = function() {
+    var result = $("mpg_result");
+    if (result) result.parentNode.remove();
+};
+
 var clearEntries = function() {
     $("miles").value = "";
     $("gallons").value = "";
     $("miles_error").firstChild.nodeValue = "*";
     $("gallons_error").firstChild.nodeValue = "*";
-    $("mpg_result").parentNode.remove();
+    clearResult();
 };
 
 var assignDefaultEnterAction = function () {
